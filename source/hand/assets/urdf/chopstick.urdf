@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<robot name="manipulation_object">
+
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.0116"/> 
+      <inertia 
+        ixx="1.931e-07" 
+        ixy="4.875e-07" 
+        ixz="-6.986e-07" 
+        iyy="5.484e-05" 
+        iyz="-6.228e-09" 
+        izz="5.484e-05"/>
+    </inertial>
+
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="../meshes/usdchopro.STL" scale="1 1 1"/>
+      </geometry>
+      <material name="gray">
+        <color rgba="0.6 0.6 0.6 1.0"/>
+      </material>
+    </visual>
+
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="../meshes/usdchopro.STL" scale="1 1 1"/>
+      </geometry>
+    </collision>
+  </link>
+
+</robot>

@@ -1,0 +1,72 @@
+# =============================================================================
+# ACT (Action Chunking with Transformers) 训练配置
+# 路径: source/hand/config/learning/act_chopsticks.yaml
+# 使用: python scripts/rl_games/bc_train.py --config-name=act_chopsticks
+# =============================================================================
+
+# ---------- 数据 ----------
+data:
+  path: /deltadisk/dachuang/robot_project/hand/scripts/data/expert_demos.hdf5
+  val_split: 0.1
+  num_workers: 4
+  pin_memory: true
+  # HDF5 数据集的键名（按实际数据集修改）
+  obs_key: observations
+  action_key: actions
+  # 是否将单步动作自动扩展为 chunk（数据中只有单步动作时开启）
+  auto_chunk: true
+
+# ---------- 模型 ----------
+model:
+  obs_dim: 21          # 16(手关节) + 5(臂关节)
+  action_dim: 21
+  chunk_size: 20       # 每次预测的动作步数，越大越平滑，但训练更难
+  latent_dim: 32       # CVAE 隐空间维度
+  d_model: 256         # Transformer 隐层维度
+  nhead: 8             # 多头注意力头数（需整除 d_model）
+  num_encoder_layers: 4
+  num_decoder_layers: 4
+  dropout: 0.1
+  kl_weight: 10.0      # KL 损失权重（beta-VAE 系数）
+
+# ---------- 训练 ----------
+train:
+  batch_size: 64
+  lr: 1.0e-4
+  weight_decay: 1.0e-4
+  epochs: 200
+  grad_clip: 1.0       # 梯度裁剪，防止 Transformer 训练不稳定
+  # 学习率调度
+  scheduler:
+    name: cosine       # cosine | step | none
+    warmup_epochs: 10  # 前 N epoch 线性预热
+    min_lr: 1.0e-6
+
+# ---------- 保存与日志 ----------
+save:
+  dir: scripts/source/hand/expert/checkpoints
+  best_metric: val/loss_total   # 根据哪个指标保存最优模型
+  save_every_n_epochs: 20       # 每 N epoch 额外保存一次快照
+
+# ---------- WandB ----------
+wandb:
+  enabled: true
+  project: dexterous-hand-act
+  entity: 272607296-nanjing-university          # 填写你的 WandB 用户名/组织，null 则用默认
+  name: null            # run 名称，null 则自动生成（含时间戳）
+  tags:
+    - act
+    - chopsticks
+    - bc
+  log_every_n_steps: 10 # 每 N step 记录一次训练指标
+
+# ---------- 设备 ----------
+device: cuda
+seed: 42
+
+# ---------- Hydra 输出目录 ----------
+hydra:
+  run:
+    dir: scripts/outputs/${now:%Y-%m-%d}/${now:%H-%M-%S}
+  job:
+    chdir: true

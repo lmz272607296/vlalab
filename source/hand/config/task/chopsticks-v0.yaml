@@ -1,0 +1,8 @@
+# source/hand/config/train.yaml
+
+# 指定默认任务
+task_name: "chopsticks-v0"
+
+# 全局参数
+seed: 42
+device: "cuda:0"
